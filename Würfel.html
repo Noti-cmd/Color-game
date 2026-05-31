@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zauberwürfel Challenge</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    text-align:center;
+    background:#222;
+    color:white;
+}
+
+#cube{
+    display:grid;
+    grid-template-columns:repeat(3,100px);
+    gap:5px;
+    justify-content:center;
+    margin:20px auto;
+}
+
+.tile{
+    width:100px;
+    height:100px;
+    border:2px solid white;
+    cursor:pointer;
+}
+
+button{
+    padding:10px 20px;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.info{
+    font-size:22px;
+    margin:10px;
+}
+</style>
+</head>
+<body>
+
+<h1>Zauberwürfel Challenge</h1>
+
+<div class="info">Zeit: <span id="timer">0.0</span>s</div>
+<div class="info">Highscore: <span id="highscore">-</span></div>
+<div class="info">Zielfarbe: <span id="targetColorText">-</span></div>
+
+<button onclick="startGame()">Mischen</button>
+
+<div id="cube"></div>
+
+<script>
+const colors = [
+    "red",
+    "blue",
+    "green",
+    "yellow",
+    "orange",
+    "white"
+];
+
+const colorNames = [
+    "Rot",
+    "Blau",
+    "Grün",
+    "Gelb",
+    "Orange",
+    "Weiß"
+];
+
+const cube = document.getElementById("cube");
+const timerEl = document.getElementById("timer");
+const highscoreEl = document.getElementById("highscore");
+
+let tiles = [];
+let startTime;
+let timerInterval;
+let targetColor = 0;
+
+function loadHighscore(){
+    const hs = localStorage.getItem("cubeHighscore");
+    if(hs) highscoreEl.textContent = hs + "s";
+}
+loadHighscore();
+
+function createCube(){
+    cube.innerHTML = "";
+    tiles = [];
+
+    for(let i=0;i<9;i++){
+        const tile = document.createElement("div");
+        tile.className = "tile";
+        tile.dataset.index = 5;
+        tile.style.background = "white";
+
+        tile.onclick = () => {
+            let index = Number(tile.dataset.index);
+            index = (index + 1) % colors.length;
+            tile.dataset.index = index;
+            tile.style.background = colors[index];
+            checkWin();
+        };
+
+        cube.appendChild(tile);
+        tiles.push(tile);
+    }
+}
+
+function startGame(){
+
+    createCube();
+
+    targetColor = Math.floor(Math.random() * colors.length);
+
+    document.getElementById("targetColorText").textContent =
+        colorNames[targetColor];
+
+    for(let tile of tiles){
+        let random = Math.floor(Math.random()*colors.length);
+        tile.dataset.index = random;
+        tile.style.background = colors[random];
+    }
+
+    clearInterval(timerInterval);
+
+    startTime = Date.now();
+
+    timerInterval = setInterval(()=>{
+        let time = ((Date.now()-startTime)/1000).toFixed(1);
+        timerEl.textContent = time;
+    },100);
+}
+
+function checkWin(){
+
+    for(let tile of tiles){
+        if(Number(tile.dataset.index) !== targetColor){
+            return;
+        }
+    }
+
+    clearInterval(timerInterval);
+
+    let time = ((Date.now()-startTime)/1000).toFixed(1);
+
+    let hs = localStorage.getItem("cubeHighscore");
+
+    if(!hs || Number(time) < Number(hs)){
+        localStorage.setItem("cubeHighscore", time);
+        highscoreEl.textContent = time + "s";
+    }
+
+    alert("Geschafft! Du hast die Zielfarbe erreicht in " + time + " Sekunden!");
+}
+
+createCube();
+</script>
+
+</body>
+</html>
